@@ -106,6 +106,14 @@ function dome(b, fx, fy, r, color, shade) {
 
 function flag(b, fx, fy, stripes, vertical = false, fw = 0.11, fh = 0.13) {
   line(b, [[fx, fy], [fx, fy + fh * 2.2]], '#555', 1.5);
+  if (stripes.nordic) {
+    // Nordic cross: field colour, then a cross shifted towards the hoist
+    const [field, cross] = stripes.nordic;
+    rect(b, fx, fy, fw, fh, field);
+    rect(b, fx + fw * 0.3, fy, fw * 0.13, fh, cross);
+    rect(b, fx, fy + fh * 0.43, fw, fh * 0.14, cross);
+    return;
+  }
   const n = stripes.length;
   stripes.forEach((col, i) =>
     vertical ? rect(b, fx + (fw / n) * i, fy, fw / n + 0.001, fh, col) : rect(b, fx, fy + (fh / n) * i, fw, fh / n + 0.001, col));
@@ -179,7 +187,7 @@ const SCENES = {
       rect(b, 0.3, 0.56, 0.52, 0.36, '#e6e1d6');
       for (let i = 0; i < 10; i++) rect(b, 0.32 + i * 0.05, 0.68, 0.038, 0.2, '#7fa6c4');
       rect(b, 0.3, 0.56, 0.52, 0.08, '#2f4a6d');
-      label(b, p.mall, 0.5, 0.6, Math.max(9, b.h * 0.07), '#ffffff', 'center');
+      label(b, p.mall, 0.56, 0.6, Math.max(9, b.h * 0.07), '#ffffff', 'center');
     }
     rect(b, 0, 0.92, 1, 0.08, p.day ? '#6f7784' : '#20283f');
     const fx = p.mall ? 0.75 : 0.7;
@@ -202,7 +210,7 @@ const SCENES = {
       rect(b, 0.08 + i * 0.28, 0.58, 0.26, 0.03, PAL.gold);
       for (let k = 0; k < 4; k++) rect(b, 0.1 + i * 0.28 + k * 0.06, 0.63, 0.04, 0.05, '#d9e6ef');
     }
-    if (p.flagA) flag(b, 0.04, 0.08, p.flagA, p.verticalA);
+    if (p.flagA) flag(b, 0.17, 0.08, p.flagA, p.verticalA);
     if (p.flagB) flag(b, 0.84, 0.08, p.flagB, p.verticalB);
     line(b, [[0.2, 0.2], [0.75, 0.2]], PAL.ink, 1.5, [4, 3]);
     poly(b, [[0.75, 0.16], [0.8, 0.2], [0.75, 0.24]], PAL.ink);
@@ -297,7 +305,7 @@ const SCENES = {
     rect(b, 0.6, 0.53, 0.22, 0.03, '#4a5736');
     for (let i = 0; i < 5; i++) circle(b, 0.36 + i * 0.08, 0.8, 7, '#2d3324');
     for (let i = 0; i < 3; i++) person(b, 0.1 + i * 0.07, 0.86, 0.12, '#3d4a2c');
-    if (p.flagA) flag(b, 0.04, 0.06, p.flagA, p.verticalA);
+    if (p.flagA) flag(b, 0.17, 0.06, p.flagA, p.verticalA);
     if (p.flagB) flag(b, 0.84, 0.06, p.flagB, p.verticalB);
   },
   /** Space probe passing a planet (missions, launches, flybys). */
@@ -451,18 +459,21 @@ const SCENES = {
     for (let i = 0; i < 6; i++) circle(b, 0.1 + i * 0.16, 0.2, 5, '#fff5c0');
     if (p.score) label(b, p.score, 0.5, 0.33, 14, PAL.white, 'center');
   },
-  /** Aircraft over a coastline (air patrols, aviation, travel). */
+  /** A passenger airliner, seen side-on, flying in over a coastline (travel, returns, aviation). */
   aircraft(b, p) {
     sky(b, '#a9cde6', '#e5f0f5');
     waves(b, 0.7, PAL.water, 0.006);
     poly(b, [[0.6, 0.72], [0.75, 0.58], [0.9, 0.62], [1, 0.72]], '#b9a77f');
-    const jet = (fx, fy, s) => {
-      poly(b, [[fx, fy], [fx + s, fy - s * 0.15], [fx + s * 1.1, fy], [fx + s, fy + s * 0.15]], '#4e5864');
-      poly(b, [[fx + s * 0.45, fy], [fx + s * 0.6, fy - s * 0.55], [fx + s * 0.7, fy]], '#4e5864');
-      poly(b, [[fx + s * 0.45, fy], [fx + s * 0.6, fy + s * 0.55], [fx + s * 0.7, fy]], '#4e5864');
-    };
-    jet(0.15, 0.3, 0.2);
-    jet(0.45, 0.2, 0.15);
+    // dashed flight path from the left edge
+    for (let i = 0; i < 5; i++) line(b, [[0.02 + i * 0.05, 0.52 - i * 0.012], [0.045 + i * 0.05, 0.515 - i * 0.012]], '#ffffff', 2);
+    const x = 0.3, y = 0.42, L = 0.5, r = 0.07; // fuselage: left end x, centre line y, length L, half-height r
+    poly(b, [[x + 0.02, y - r * 0.9], [x + 0.11, y - r * 3.2], [x + 0.17, y - r * 3.2], [x + 0.16, y - r]], '#2b5fa8'); // tail fin
+    poly(b, [[x + 0.22, y + r * 0.2], [x + 0.36, y + r * 0.2], [x + 0.2, y + r * 3.6], [x + 0.13, y + r * 3.6]], '#9aa4b2'); // wing
+    rect(b, x + 0.2, y + r * 1.6, 0.075, r * 1.1, '#5f6b7a'); // engine
+    poly(b, [[x, y - r * 0.5], [x + 0.03, y - r], [x + L - 0.06, y - r], [x + L, y + r * 0.1], [x + L - 0.04, y + r], [x + 0.04, y + r]], '#f4f6f8');
+    rect(b, x + 0.04, y + r * 0.25, L - 0.09, r * 0.35, '#2b5fa8'); // cheatline
+    for (let i = 0; i < 11; i++) rect(b, x + 0.08 + i * 0.03, y - r * 0.45, 0.012, r * 0.45, '#3b4a5e'); // windows
+    poly(b, [[x + L - 0.055, y - r * 0.55], [x + L - 0.02, y - r * 0.55], [x + L - 0.012, y - r * 0.1], [x + L - 0.055, y - r * 0.1]], '#3b4a5e'); // cockpit
     if (p.flag) flag(b, 0.84, 0.06, p.flag, p.vertical);
   },
   /** Fire burning through forest or buildings (wildfires, blazes). */
@@ -484,7 +495,7 @@ const SCENES = {
     person(b, 0.3, 0.62, 0.22, '#2c3a52');
     person(b, 0.7, 0.62, 0.22, '#5a3a2c');
     line(b, [[0.36, 0.48], [0.5, 0.45], [0.64, 0.48]], '#c79c7a', 4);
-    if (p.flagA) flag(b, 0.04, 0.05, p.flagA, p.verticalA);
+    if (p.flagA) flag(b, 0.17, 0.05, p.flagA, p.verticalA);
     if (p.flagB) flag(b, 0.85, 0.05, p.flagB, p.verticalB);
   },
   /** Parliament seat hemicycle: p.groups = [[seats, color], ...], with a dashed majority line (coalition maths). */

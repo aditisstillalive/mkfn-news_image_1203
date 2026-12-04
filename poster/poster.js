@@ -159,8 +159,8 @@ function timeline(d, y, h) {
   for (let hr = 0; hr <= 24; hr += 3) {
     const x = x0 + ((x1 - x0) * hr) / 24;
     ctx.fillRect(x - 0.5, ay - 3, 1, 6);
-    font('700', 8, SANS);
-    text(String(hr).padStart(2, '0'), x, ay + 11, '#7a7464', 'center');
+    font('700', 7.5, SANS);
+    text(String(hr).padStart(2, '0'), x, ay + 9.5, '#7a7464', 'center');
   }
   // events alternate above and below the axis; each label is a leader from its dot
   d.timeline.forEach((ev, i) => {
@@ -178,7 +178,7 @@ function timeline(d, y, h) {
     font('400', 10, NARROW);
     const tw = lw + ctx.measureText(ev.text).width;
     const lx = Math.min(Math.max(x - 4, x0 - 30), x1 - tw);
-    runs([[stamp, '#c8312b', '700'], [ev.text, '#121c33', '400']], lx, above ? ay - 11 : ay + 20, 10, NARROW);
+    runs([[stamp, '#c8312b', '700'], [ev.text, '#121c33', '400']], lx, above ? ay - 11 : ay + 22.5, 10, NARROW);
   });
 }
 
@@ -196,7 +196,10 @@ function numbers(d, y, h) {
     ctx.fillRect(x, y + 6, 1, h - 12);
     font('700', 21, SERIF);
     text(n.big, x + 8, y + 23, '#ffffff');
-    font('400', 9.5, NARROW);
+    // the caption must fit its cell: shrink it rather than let it run into the next one
+    let size = 9.5;
+    font('400', size, NARROW);
+    while (ctx.measureText(n.small).width > cw - 12 && size > 7.5) font('400', (size -= 0.25), NARROW);
     text(n.small, x + 8, y + h - 6, '#cfd6e4');
   });
 }
@@ -287,9 +290,17 @@ function card(s, x, y, w, h, hero) {
 function sourceLine(s, right, by, room, hero, left) {
   const conf = CONF[s.conf];
   const pw = pill(s.conf, right, by, conf.color, hero ? 9 : 7.5);
-  font('700', hero ? 9 : 7.8, SANS);
   const outlets = s.src.toUpperCase().split(' · ');
-  while (outlets.length > 1 && ctx.measureText(outlets.join(' · ')).width > room - pw - 4) outlets.pop();
+  const fits = () => ctx.measureText(outlets.join(' · ')).width <= room - pw - 4;
+  // shrink the type a little first; only then drop whole outlet names from the end
+  let size = hero ? 9 : 7.8;
+  const min = hero ? 8 : 6.8;
+  font('700', size, NARROW);
+  while (!fits() && size > min) font('700', (size -= 0.2), NARROW);
+  while (outlets.length > 1 && !fits()) outlets.pop();
+  // a CONFIRMED badge claims 2+ outlets, so the card must show at least two: fail the build otherwise
+  if (s.conf === 'CONFIRMED' && outlets.length < 2) throw new Error(`#${s.n}: CONFIRMED card shows <2 outlets`);
+  (window.SOURCE_AUDIT ||= []).push(`#${s.n} ${outlets.length}/${s.src.split(' · ').length}`);
   if (hero) text(outlets.join(' · '), right - pw - 5, by, '#6b6255', 'right');
   else text(outlets.join(' · '), left, by, '#6b6255');
 }
@@ -315,6 +326,19 @@ function worldMap(d, x, y, w, h) {
   for (const s of pinned) {
     if (s.lat == null) continue; // a global story has no single place
     const [px, py] = project(s.lat, s.lon, x, y, w, h);
+    if (s.dx || s.dy) {
+      // a pin nudged off a crowded spot keeps a leader to its true place
+      ctx.strokeStyle = '#121c33';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px + (s.dx || 0), py + (s.dy || 0));
+      ctx.stroke();
+      ctx.fillStyle = '#121c33';
+      ctx.beginPath();
+      ctx.arc(px, py, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
     numDisc(s.n, px + (s.dx || 0), py + (s.dy || 0), 6.5, REGIONS[s.region].color);
   }
 }
