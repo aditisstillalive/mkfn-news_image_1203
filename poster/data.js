@@ -24,7 +24,7 @@ window.DAY = {
     { t: '01:15', text: 'Seoul: Kim Keon Hee term made final' },
     { t: '07:30', show: 'before 08:00', text: 'Kyiv mall hit' },
     { t: '10:41', text: 'Delhi: 850-seat bill passes (AFP)' },
-    { t: '13:30', text: 'US jobless claims: 181,000' },
+    { t: '13:30', text: 'US jobless claims: 181,000 (CNBC)' },
     { t: '15:00', text: 'Nvidia’s Huang at Senate' },
     { t: '20:14', text: 'Europa Clipper flyby' },
     { t: '21:00', text: 'Wall St close: S&P +0.06% (#35)' },
@@ -34,7 +34,7 @@ window.DAY = {
     { big: '2.05°C', small: 'November above pre-industrial' },
     { big: '4', small: 'killed in Kyiv mall strike, 23 hurt' },
     { big: '−12%', small: 'Bitcoin, to about $52,000' },
-    { big: '181,000', small: 'US jobless claims, lowest since 1969' },
+    { big: '181,000', small: 'US jobless claims, lowest since 1969 · CNBC' },
     { big: '28.9°C', small: 'Hong Kong December record' },
   ],
   heroes: [
